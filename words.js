@@ -80,6 +80,10 @@ const QUOTES = [
     "The secret of getting ahead is getting started.",
     "A calm sea never made a skilled sailor.",
     "Slow is smooth, and smooth is fast.",
+    "The quieter you become, the more you are able to hear.",
+    "Make it work, make it right, make it fast.",
+    "A little progress each day adds up to big results.",
+    "Practice is the bridge between knowing and doing.",
   ];
 
   const STORIES = [
@@ -87,4 +91,7 @@ const QUOTES = [
     "Mira opened the small bakery at five in the morning, before the streets had woken up. The oven hummed, the air smelled of butter and cinnamon, and the first tray of bread came out warm and golden. She arranged the loaves in neat rows and set the kettle on the stove. The regulars arrived one by one: a night nurse, a tired student, a father with two small children. Each left with a smile and a paper bag. By noon the shelves were empty. Mira wiped the counter, locked the door, and walked home through the busy square.",
     "The train was late, so Jonas bought a coffee and sat near the window. Rain drew slow lines down the glass and the station lights blurred into gold. A woman across the platform read a book with a blue cover. A child counted the carriages out loud. When the train finally arrived, everyone stood up at once, and for a moment the crowd felt like a single animal. Jonas found a seat by the door, opened his notebook, and wrote the first line of the story he had been thinking about for a very long time.",
     "Every winter the village held a small festival by the frozen lake. People brought soup, bread and lanterns, and children raced across the ice until their cheeks turned red. Ana always arrived early to hang the paper stars between the trees. She tied each one with care, then stood back to watch the wind move through them. At sunset the lanterns were lit, and the whole shore glowed like a quiet fire. Nobody spoke for a moment. Then someone began to sing, and the village joined in, one voice at a time.",
+    "The clockmaker's shop sat at the end of a narrow street. Inside, hundreds of clocks ticked out of step, and the old man knew each sound by heart. He repaired a wedding watch, a station clock, and a music box that had been silent for years. When the last customer left, he wound every clock in the room, one by one, until the whole shop hummed like a small, patient heart. Then he poured his tea and listened.",
+    "On the first cold morning of the year, Lena found a notebook on the bench by the harbour. Its pages were full of lists: names of ships, times of tides, and small drawings of birds. No name was written inside. She sat down and read until the sun cleared the roofs, then walked to the ticket office at the end of the pier. The clerk knew the handwriting at once. It belonged to an old sailor who came every morning to watch the water. Lena left the notebook on the bench with a note that said thank you. The next day it was gone, and in its place was a folded map with a red mark on a bay she had never visited. She kept the map in her coat pocket and smiled all the way home, already planning the walk.",
+    "The kettle sang on the stove. Outside, snow covered the garden in a quiet white blanket. Ada cut two slices of bread, spread them with jam, and set them on the table. She waited for the knock at the door. When it came, she smiled and poured the tea.",
   ];

@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a0e17" />
-  <meta name="description" content="TypeFlow — a calm, focused typing speed test with live graphs, custom text and fine-grained settings." />
+  <meta name="description" content="TypeFlow — a calm, focused typing speed test with live graphs, quotes, stories, practice and custom text." />
   <title>TypeFlow — Typing Speed Test</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0e17'/%3E%3Crect x='24' y='14' width='16' height='36' rx='8' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body data-theme="midnight">
-  <div class="app-shell">
+<body data-theme="midnight" data-size="m" data-caret="line">
+  <div class="app-shell" id="app-shell">
     <header class="top-bar">
       <div class="brand" aria-label="TypeFlow">
         <span class="brand-mark" aria-hidden="true"></span>
@@ -18,13 +18,30 @@
       </div>
 
       <div class="top-actions">
-        <nav class="mode-controls" id="mode-controls" aria-label="Test duration">
-          <button class="mode-btn" type="button" data-time="15" aria-pressed="false">15s</button>
-          <button class="mode-btn active" type="button" data-time="30" aria-pressed="true">30s</button>
-          <button class="mode-btn" type="button" data-time="60" aria-pressed="false">60s</button>
-          <button class="mode-btn" type="button" data-time="120" aria-pressed="false">120s</button>
-        </nav>
-        <button class="icon-btn" id="settings-btn" type="button" aria-label="Open settings" aria-controls="settings-panel" aria-expanded="false" title="Settings (Ctrl + ,)">
+        <button class="icon-btn" id="palette-btn" type="button" aria-label="Open command palette" aria-haspopup="dialog" title="Commands (Ctrl + K)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path>
+            <path d="M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3 3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"></path>
+            <path d="M9 12h6"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="stats-btn" type="button" aria-label="Open your progress" aria-haspopup="dialog" title="Your progress">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20V10"></path>
+            <path d="M10 20V4"></path>
+            <path d="M16 20v-7"></path>
+            <path d="M22 20H2"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="zen-btn" type="button" aria-label="Toggle zen mode" aria-pressed="false" title="Zen mode (Ctrl + Shift + Z)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+            <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settings-btn" type="button" aria-label="Open settings" aria-controls="settings-panel" aria-expanded="false" aria-haspopup="dialog" title="Settings (Ctrl + ,)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -35,17 +52,82 @@
 
     <main class="stage">
       <div class="toolbar">
-        <nav class="source-chips" aria-label="Text source">
-          <button class="chip active" type="button" data-source="words" aria-pressed="true">words</button>
-          <button class="chip" type="button" data-source="quotes" aria-pressed="false">quotes</button>
-          <button class="chip" type="button" data-source="stories" aria-pressed="false">stories</button>
-          <button class="chip" type="button" data-source="custom" aria-pressed="false">custom</button>
-        </nav>
+        <div class="toolbar-row">
+          <nav class="source-chips mode-tabs" id="mode-tabs" aria-label="Test mode">
+            <button class="chip active" type="button" data-mode="time" aria-pressed="true">time</button>
+            <button class="chip" type="button" data-mode="words" aria-pressed="false">words</button>
+            <button class="chip" type="button" data-mode="quote" aria-pressed="false">quotes</button>
+            <button class="chip" type="button" data-mode="story" aria-pressed="false">stories</button>
+            <button class="chip" type="button" data-mode="practice" aria-pressed="false">practice</button>
+            <button class="chip" type="button" data-mode="custom" aria-pressed="false">custom</button>
+          </nav>
 
-        <div class="option-chips" aria-label="Text options">
-          <button class="chip chip-option" type="button" data-option="punctuation" aria-pressed="false" title="Add punctuation to random words">.,?</button>
-          <button class="chip chip-option" type="button" data-option="capitals" aria-pressed="false" title="Add capital letters to random words">Aa</button>
-          <button class="chip chip-option" type="button" data-option="numbers" aria-pressed="false" title="Add numbers to random words">123</button>
+          <div class="option-chips" aria-label="Word options">
+            <button class="chip chip-option" type="button" data-option="punctuation" aria-pressed="false" title="Add punctuation to random words">.,?</button>
+            <button class="chip chip-option" type="button" data-option="capitals" aria-pressed="false" title="Add capital letters to random words">Aa</button>
+            <button class="chip chip-option" type="button" data-option="numbers" aria-pressed="false" title="Add numbers to random words">123</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row toolbar-values">
+          <div class="value-cluster">
+            <div class="value-group" id="time-values">
+              <nav class="mode-controls" aria-label="Test duration">
+                <button class="mode-btn" type="button" data-time="15">15s</button>
+                <button class="mode-btn active" type="button" data-time="30">30s</button>
+                <button class="mode-btn" type="button" data-time="60">60s</button>
+                <button class="mode-btn" type="button" data-time="120">120s</button>
+                <label class="custom-time" id="custom-time-wrap" title="Custom time in seconds">
+                  <input id="custom-duration" type="number" min="5" max="600" step="5" value="45" inputmode="numeric" aria-label="Custom time in seconds" />
+                  <span aria-hidden="true">s</span>
+                </label>
+              </nav>
+            </div>
+
+            <div class="value-group" id="word-values" hidden>
+              <nav class="mode-controls" aria-label="Word count">
+                <button class="mode-btn" type="button" data-count="10">10</button>
+                <button class="mode-btn active" type="button" data-count="25">25</button>
+                <button class="mode-btn" type="button" data-count="50">50</button>
+                <button class="mode-btn" type="button" data-count="100">100</button>
+              </nav>
+            </div>
+
+            <div class="value-group" id="quote-values" hidden>
+              <nav class="mode-controls" aria-label="Quote length">
+                <button class="mode-btn" type="button" data-length="short">short</button>
+                <button class="mode-btn active" type="button" data-length="medium">medium</button>
+                <button class="mode-btn" type="button" data-length="long">long</button>
+              </nav>
+            </div>
+
+            <div class="value-group" id="story-values" hidden>
+              <nav class="mode-controls" aria-label="Story length">
+                <button class="mode-btn" type="button" data-length="short">short</button>
+                <button class="mode-btn" type="button" data-length="medium">medium</button>
+                <button class="mode-btn active" type="button" data-length="long">long</button>
+              </nav>
+            </div>
+
+            <div class="value-group" id="practice-values" hidden>
+              <span class="mode-note" id="practice-note">drills your missed words</span>
+            </div>
+
+            <div class="value-group" id="custom-values" hidden>
+              <button class="small-btn" id="edit-custom-btn" type="button">edit text</button>
+            </div>
+
+            <label class="select-wrap" id="difficulty-wrap">
+              <span class="sr-only">Word difficulty</span>
+              <select id="difficulty" class="mini-select">
+                <option value="easy">easy words</option>
+                <option value="standard" selected>standard words</option>
+                <option value="hard">hard words</option>
+              </select>
+            </label>
+          </div>
+
+          <span class="shortcut-hint"><kbd>esc</kbd> restart &middot; <kbd>ctrl</kbd> <kbd>k</kbd> commands</span>
         </div>
       </div>
 
@@ -64,9 +146,12 @@
             <span class="hud-value" id="accuracy-display">100%</span>
           </div>
         </div>
-        <div class="hud-best" id="hud-best" hidden>
-          <span class="hud-label">best</span>
-          <span class="hud-value hud-value-small" id="best-display">—</span>
+        <div class="hud-side">
+          <span class="caps-pill" id="caps-pill" hidden>caps lock</span>
+          <div class="hud-best" id="hud-best" hidden>
+            <span class="hud-label">best</span>
+            <span class="hud-value hud-value-small" id="best-display">—</span>
+          </div>
         </div>
       </section>
 
@@ -139,7 +224,7 @@
             <span>New text</span>
           </button>
         </div>
-        <span class="shortcut-hint"><kbd>esc</kbd> restart &middot; <kbd>ctrl</kbd> <kbd>,</kbd> settings</span>
+        <span class="shortcut-hint"><kbd>ctrl</kbd> <kbd>⇧</kbd> <kbd>z</kbd> zen mode</span>
       </div>
     </main>
 
@@ -148,6 +233,12 @@
       <span class="footer-stats" id="lifetime-stats"></span>
     </footer>
   </div>
+
+  <button class="zen-exit" id="zen-exit" type="button" title="Exit zen mode">
+    <span>exit zen</span>
+    <span class="zen-exit-keys"><kbd>ctrl</kbd> <kbd>⇧</kbd> <kbd>z</kbd></span>
+  </button>
+  <div class="zen-hint" id="zen-hint" aria-hidden="true"><kbd>esc</kbd> restart &middot; <kbd>ctrl</kbd> <kbd>⇧</kbd> <kbd>z</kbd> leave zen</div>
 
   <div class="scrim" id="scrim" hidden></div>
 
@@ -166,19 +257,36 @@
 
     <div class="settings-body">
       <section class="settings-group">
-        <h3>Text source</h3>
-        <div class="segmented" id="settings-sources">
-          <button type="button" data-source="words">Words</button>
-          <button type="button" data-source="quotes">Quotes</button>
-          <button type="button" data-source="stories">Stories</button>
-          <button type="button" data-source="custom">Custom</button>
+        <h3>Typing</h3>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <span class="switch-title">Stop on errors</span>
+            <span class="switch-desc">Block a wrong key until you press the right one.</span>
+          </span>
+          <input type="checkbox" data-setting="stopOnError" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+        <div class="setting-inline">
+          <span class="switch-title">Caret</span>
+          <div class="segmented segmented-3" id="caret-group" role="group" aria-label="Caret style">
+            <button type="button" data-caret="line" aria-pressed="true">line</button>
+            <button type="button" data-caret="block" aria-pressed="false">block</button>
+            <button type="button" data-caret="underline" aria-pressed="false">underline</button>
+          </div>
         </div>
-        <p class="settings-note">Custom text runs until you type its last word.</p>
+        <div class="setting-inline">
+          <span class="switch-title">Text size</span>
+          <div class="segmented segmented-3" id="size-group" role="group" aria-label="Text size">
+            <button type="button" data-size="s" aria-pressed="false">small</button>
+            <button type="button" data-size="m" aria-pressed="true">medium</button>
+            <button type="button" data-size="l" aria-pressed="false">large</button>
+          </div>
+        </div>
       </section>
 
       <section class="settings-group">
         <h3>Word options</h3>
-        <p class="settings-note">These apply to the words source.</p>
+        <p class="settings-note">These apply to time and words modes.</p>
         <label class="switch-row">
           <span class="switch-copy">
             <span class="switch-title">Punctuation</span>
@@ -249,10 +357,18 @@
       </section>
 
       <section class="settings-group">
+        <h3>Your progress</h3>
+        <p class="settings-note">See your trend, weak keys and achievements.</p>
+        <button class="small-btn" id="open-stats-from-settings" type="button">Open progress</button>
+      </section>
+
+      <section class="settings-group">
         <h3>Shortcuts</h3>
         <div class="shortcut-list">
           <span><kbd>esc</kbd> restart test</span>
+          <span><kbd>ctrl</kbd> <kbd>k</kbd> command palette</span>
           <span><kbd>ctrl</kbd> <kbd>,</kbd> open settings</span>
+          <span><kbd>ctrl</kbd> <kbd>⇧</kbd> <kbd>z</kbd> zen mode</span>
         </div>
       </section>
 
@@ -262,6 +378,7 @@
   </aside>
 
   <section class="results-overlay hidden" id="results-overlay" aria-label="Test results">
+    <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
     <div class="results-card" role="dialog" aria-modal="true" aria-labelledby="results-title">
       <header class="results-header">
         <div>
@@ -312,6 +429,14 @@
           <span class="stat-box-value" id="final-consistency">0%</span>
         </div>
         <div class="stat-box">
+          <span class="stat-box-label">peak wpm</span>
+          <span class="stat-box-value" id="final-peak">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">keystrokes</span>
+          <span class="stat-box-value" id="final-keys">0</span>
+        </div>
+        <div class="stat-box">
           <span class="stat-box-label">correct chars</span>
           <span class="stat-box-value good" id="final-correct">0</span>
         </div>
@@ -332,8 +457,92 @@
       <div class="results-actions">
         <button id="results-restart-btn" class="primary-btn" type="button">Try again</button>
         <button id="results-new-btn" class="ghost-btn" type="button">New text</button>
+        <button id="results-practice-btn" class="ghost-btn" type="button" hidden>Practice mistakes</button>
         <button id="results-copy-btn" class="ghost-btn" type="button">Copy</button>
+        <button id="results-share-btn" class="ghost-btn" type="button">Save image</button>
       </div>
+    </div>
+  </section>
+
+  <section class="results-overlay stats-overlay hidden" id="stats-overlay" aria-label="Your progress">
+    <div class="results-card stats-card" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <header class="results-header">
+        <div>
+          <h2 id="stats-title">Your progress</h2>
+          <span class="results-badge" id="stats-badge">all time</span>
+        </div>
+        <button class="icon-btn results-close" id="stats-close" type="button" aria-label="Close progress">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div class="stats-summary">
+        <div class="stat-box">
+          <span class="stat-box-label">tests</span>
+          <span class="stat-box-value" id="stat-tests">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">best wpm</span>
+          <span class="stat-box-value accent" id="stat-best">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">avg last 10</span>
+          <span class="stat-box-value" id="stat-avg">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">day streak</span>
+          <span class="stat-box-value" id="stat-streak">0</span>
+        </div>
+      </div>
+      <p class="settings-note stats-note" id="stats-note"></p>
+
+      <div class="results-chart-wrap">
+        <div class="chart-head">
+          <span class="chart-title">wpm trend</span>
+          <div class="legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-swatch wpm"></span>wpm</span>
+            <span class="legend-item"><span class="legend-swatch acc"></span>accuracy</span>
+          </div>
+        </div>
+        <div class="chart-wrap chart-wrap-history">
+          <canvas id="history-chart" role="img" aria-label="Graph of recent words per minute and accuracy"></canvas>
+          <div class="chart-empty" id="history-empty">finish a test to start your trend</div>
+        </div>
+      </div>
+
+      <div class="stats-columns">
+        <section class="stats-block">
+          <h3>Weak keys</h3>
+          <div class="heatmap" id="heatmap"></div>
+          <p class="settings-note" id="heatmap-note"></p>
+        </section>
+        <section class="stats-block">
+          <h3>Achievements</h3>
+          <div class="badge-grid" id="achievements"></div>
+        </section>
+      </div>
+
+      <div class="results-actions stats-actions">
+        <button class="ghost-btn" id="stats-practice" type="button">Practice missed words</button>
+        <button class="text-btn" id="clear-history" type="button">Clear all progress</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="palette-overlay hidden" id="palette-overlay" aria-label="Command palette">
+    <div class="palette" role="dialog" aria-modal="true" aria-labelledby="palette-title">
+      <h2 id="palette-title" class="sr-only">Command palette</h2>
+      <div class="palette-search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="Type a command…" autocomplete="off" spellcheck="false" />
+        <kbd>esc</kbd>
+      </div>
+      <div class="palette-list" id="palette-list" role="listbox" aria-label="Commands"></div>
     </div>
   </section>
 
