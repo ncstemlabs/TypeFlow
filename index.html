@@ -18,6 +18,15 @@
       </div>
 
       <div class="top-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme (Alt + D)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path id="theme-icon-path" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+          </svg>
+        </button>
+        <button class="coin-chip" id="shop-btn" type="button" aria-label="Open rewards" title="Rewards shop">
+          <span class="coin-glyph" aria-hidden="true"></span>
+          <span data-coin-count>120</span>
+        </button>
         <button class="icon-btn" id="palette-btn" type="button" aria-label="Open command palette" aria-haspopup="dialog" title="Commands (Ctrl + K)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path>
@@ -56,6 +65,7 @@
           <nav class="source-chips mode-tabs" id="mode-tabs" aria-label="Test mode">
             <button class="chip active" type="button" data-mode="time" aria-pressed="true">time</button>
             <button class="chip" type="button" data-mode="words" aria-pressed="false">words</button>
+            <button class="chip" type="button" data-mode="challenge" aria-pressed="false">challenge</button>
             <button class="chip" type="button" data-mode="quote" aria-pressed="false">quotes</button>
             <button class="chip" type="button" data-mode="story" aria-pressed="false">stories</button>
             <button class="chip" type="button" data-mode="practice" aria-pressed="false">practice</button>
@@ -91,6 +101,10 @@
                 <button class="mode-btn" type="button" data-count="50">50</button>
                 <button class="mode-btn" type="button" data-count="100">100</button>
               </nav>
+            </div>
+
+            <div class="value-group" id="challenge-values" hidden>
+              <span class="mode-note">60s &middot; ramps up</span>
             </div>
 
             <div class="value-group" id="quote-values" hidden>
@@ -131,6 +145,21 @@
         </div>
       </div>
 
+      <section class="daily-strip" id="daily-strip" aria-label="Daily challenge and streak">
+        <div class="daily-main">
+          <span class="daily-kicker"><span class="daily-spark" aria-hidden="true">&#10022;</span> daily</span>
+          <span class="daily-goal" id="daily-goal">Type 500 characters today</span>
+          <span class="daily-bar" aria-hidden="true"><span id="daily-fill"></span></span>
+          <span class="daily-progress" id="daily-progress">0 / 500</span>
+          <span class="daily-reward" id="daily-reward">+50 coins</span>
+        </div>
+        <div class="daily-side">
+          <span class="streak-line" id="streak-line">No streak yet</span>
+          <span class="freeze-line" id="freeze-line">2 freezes ready</span>
+          <button class="mini-link" id="daily-open" type="button">details</button>
+        </div>
+      </section>
+
       <section class="hud" aria-label="Live statistics">
         <div class="hud-stats">
           <div class="hud-item">
@@ -145,8 +174,13 @@
             <span class="hud-label">accuracy</span>
             <span class="hud-value" id="accuracy-display">100%</span>
           </div>
+          <div class="hud-item hud-combo">
+            <span class="hud-label">combo</span>
+            <span class="hud-value" id="combo-display">x0</span>
+          </div>
         </div>
         <div class="hud-side">
+          <span class="challenge-pill" id="challenge-pill" hidden>lvl 1 &middot; short words</span>
           <span class="caps-pill" id="caps-pill" hidden>caps lock</span>
           <div class="hud-best" id="hud-best" hidden>
             <span class="hud-label">best</span>
@@ -176,6 +210,8 @@
           enterkeyhint="next"
           aria-label="Typing input"
         />
+
+        <div class="pause-note" id="pause-note" hidden><span class="pause-dot" aria-hidden="true"></span> paused &middot; keep typing to resume</div>
 
         <div class="words-viewport" id="words-viewport">
           <div class="words-track" id="words-track"></div>
@@ -213,6 +249,12 @@
             </svg>
             <span>Restart</span>
           </button>
+          <button id="pause-btn" class="ghost-btn" type="button" title="Pause test (Ctrl + Space)" aria-label="Pause test" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path id="pause-icon-path" d="M9 5v14M15 5v14"></path>
+            </svg>
+            <span id="pause-label">Pause</span>
+          </button>
           <button id="new-text-btn" class="ghost-btn" type="button" title="Load new text">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 3h5v5"></path>
@@ -224,7 +266,7 @@
             <span>New text</span>
           </button>
         </div>
-        <span class="shortcut-hint"><kbd>ctrl</kbd> <kbd>⇧</kbd> <kbd>z</kbd> zen mode</span>
+        <span class="shortcut-hint"><kbd>ctrl</kbd> <kbd>space</kbd> pause &middot; <kbd>ctrl</kbd> <kbd>⇧</kbd> <kbd>z</kbd> zen mode</span>
       </div>
     </main>
 
@@ -264,6 +306,14 @@
             <span class="switch-desc">Block a wrong key until you press the right one.</span>
           </span>
           <input type="checkbox" data-setting="stopOnError" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <span class="switch-title">Auto pause</span>
+            <span class="switch-desc">Pause after 12 seconds without a key, or when you leave the tab.</span>
+          </span>
+          <input type="checkbox" data-setting="autoPause" />
           <span class="switch-track" aria-hidden="true"></span>
         </label>
         <div class="setting-inline">
@@ -315,7 +365,7 @@
 
       <section class="settings-group" id="custom-group">
         <h3>Your own text</h3>
-        <textarea id="custom-text" rows="5" aria-label="Text for your custom typing test" placeholder="Paste an email, a paragraph, song lyrics — anything you want to practise."></textarea>
+        <textarea id="custom-text" rows="5" maxlength="12000" aria-label="Text for your custom typing test" placeholder="Paste an email, a paragraph, song lyrics — anything you want to practise."></textarea>
         <div class="custom-row">
           <span id="custom-count" class="settings-note">0 words</span>
           <button class="small-btn" id="apply-custom" type="button">Use this text</button>
@@ -349,11 +399,18 @@
         <label class="switch-row">
           <span class="switch-copy">
             <span class="switch-title">Key sounds</span>
-            <span class="switch-desc">A soft click for each keypress.</span>
+            <span class="switch-desc">A soft click for each keypress. Change the pack in Rewards.</span>
           </span>
           <input type="checkbox" data-setting="sound" />
           <span class="switch-track" aria-hidden="true"></span>
         </label>
+        <p class="settings-note">Tip: the sun and moon button switches light and dark in one click. More themes and sounds are in Rewards.</p>
+      </section>
+
+      <section class="settings-group">
+        <h3>Rewards</h3>
+        <p class="settings-note">You have <strong id="settings-coins">120</strong> coins. Unlock color themes and typing sounds.</p>
+        <button class="small-btn" id="open-shop-from-settings" type="button">Open rewards</button>
       </section>
 
       <section class="settings-group">
@@ -368,6 +425,8 @@
           <span><kbd>esc</kbd> restart test</span>
           <span><kbd>ctrl</kbd> <kbd>k</kbd> command palette</span>
           <span><kbd>ctrl</kbd> <kbd>,</kbd> open settings</span>
+          <span><kbd>ctrl</kbd> <kbd>space</kbd> pause or resume</span>
+          <span><kbd>alt</kbd> <kbd>d</kbd> light or dark theme</span>
           <span><kbd>ctrl</kbd> <kbd>⇧</kbd> <kbd>z</kbd> zen mode</span>
         </div>
       </section>
@@ -386,6 +445,7 @@
           <span class="results-badge" id="result-mode-badge">30s words</span>
         </div>
         <div class="results-header-side">
+          <span class="result-coins" id="result-coins" hidden>+0 coins</span>
           <span class="pb-badge" id="pb-note" hidden>new best</span>
           <button class="icon-btn results-close" id="results-close" type="button" aria-label="Close results">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -405,6 +465,9 @@
           <span class="stat-value" id="final-accuracy">0%</span>
         </div>
       </div>
+
+      <p class="result-word" id="result-word" hidden></p>
+      <p class="result-word result-compare" id="result-compare" hidden></p>
 
       <div class="results-chart-wrap">
         <div class="chart-head">
@@ -498,6 +561,67 @@
       </div>
       <p class="settings-note stats-note" id="stats-note"></p>
 
+      <section class="stats-daily" aria-label="Daily challenge">
+        <div class="stats-daily-head">
+          <span class="stats-daily-title">Daily challenge</span>
+          <span class="stats-daily-reward" id="stats-daily-reward">+50 coins</span>
+        </div>
+        <p class="stats-daily-goal" id="stats-daily-goal">Type 500 characters today</p>
+        <div class="daily-bar" aria-hidden="true"><span id="stats-daily-fill"></span></div>
+        <div class="stats-daily-foot">
+          <span id="stats-daily-progress">0 / 500</span>
+          <span id="stats-daily-status">Not finished yet</span>
+        </div>
+      </section>
+
+      <section class="stats-records" aria-label="Records">
+        <div class="stat-box">
+          <span class="stat-box-label">fastest word</span>
+          <span class="stat-box-value accent" id="stat-word-wpm">&mdash;</span>
+          <span class="record-sub" id="stat-word-name">no words yet</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">overall accuracy</span>
+          <span class="stat-box-value" id="stat-accuracy">&mdash;</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">best accuracy</span>
+          <span class="stat-box-value" id="stat-best-accuracy">&mdash;</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">perfect runs</span>
+          <span class="stat-box-value" id="stat-perfect">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">best combo</span>
+          <span class="stat-box-value" id="stat-combo">x0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">total keys</span>
+          <span class="stat-box-value" id="stat-keys">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">total time</span>
+          <span class="stat-box-value" id="stat-time">&mdash;</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-box-label">coins</span>
+          <span class="stat-box-value" id="stat-coins">0</span>
+        </div>
+      </section>
+
+      <section class="stats-block fastest-block" aria-label="Fastest words">
+        <h3>Fastest words</h3>
+        <div class="fastest-words" id="fastest-words"></div>
+      </section>
+
+      <section class="stats-block recent-block" aria-label="Recent runs">
+        <h3>Recent runs</h3>
+        <div class="recent-runs" id="recent-runs" role="list"></div>
+      </section>
+
+      <p class="settings-note" id="streak-note"></p>
+
       <div class="results-chart-wrap">
         <div class="chart-head">
           <span class="chart-title">wpm trend</span>
@@ -526,8 +650,28 @@
 
       <div class="results-actions stats-actions">
         <button class="ghost-btn" id="stats-practice" type="button">Practice missed words</button>
-        <button class="text-btn" id="clear-history" type="button">Clear all progress</button>
+        <button class="ghost-btn" id="stats-shop" type="button">Open rewards</button>
+        <button class="text-btn" id="clear-history" type="button">Clear stats and streak</button>
       </div>
+    </div>
+  </section>
+
+  <section class="results-overlay shop-overlay hidden" id="shop-overlay" aria-label="Rewards">
+    <div class="results-card shop-card" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <header class="results-header">
+        <div>
+          <h2 id="shop-title">Rewards</h2>
+          <span class="results-badge" id="shop-balance">120 coins</span>
+        </div>
+        <button class="icon-btn results-close" id="shop-close" type="button" aria-label="Close rewards">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </header>
+      <p class="settings-note shop-intro">Earn coins for every correct key, word and finished test. Unlock new color themes and typing sounds.</p>
+      <div class="shop-grid" id="shop-grid"></div>
+      <p class="settings-note">Coins and unlocks stay when you clear your stats.</p>
     </div>
   </section>
 
