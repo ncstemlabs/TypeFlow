@@ -1079,8 +1079,9 @@ body.settings-open {
 .custom-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.4rem 0.6rem;
 }
 
 .small-btn {

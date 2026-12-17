@@ -52,6 +52,8 @@
   const DIFFICULTIES = ["easy", "standard", "hard"];
   const CARETS = ["line", "block", "underline"];
   const SIZES = ["s", "m", "l"];
+  const MAX_CUSTOM_WORDS = 1500;
+  const BASE_TITLE = document.title || "TypeFlow";
 
   const THEME_COLORS = {
     midnight: "#0a0e17",
@@ -405,6 +407,8 @@
   let runStartAchievements = null;
   let lastSeenDay = 0;
   let pauseClickRunning = false;
+  let inputComposing = false;
+  let lastTitle = "";
 
   let words = [];
   let currentWordIndex = 0;
@@ -469,7 +473,7 @@
 
   function getCustomTokens() {
     const text = normalizeText(settings.customText);
-    return text ? text.split(" ").slice(0, 1500) : [];
+    return text ? text.split(" ").slice(0, MAX_CUSTOM_WORDS) : [];
   }
 
   function generateRandomWords(count) {
@@ -641,7 +645,7 @@
     let guard = 0;
     while (tokens.length < 30 && fallbackFiller.length && guard < 300) {
       const word = fallbackFiller[index % fallbackFiller.length];
-      if (tokens[tokens.length - 1] !== word) tokens.push(word);
+      if (tokens[tokens.length - 1] !== word || fallbackFiller.length === 1) tokens.push(word);
       index += 1;
       guard += 1;
     }
@@ -854,6 +858,21 @@
     const beatingBest = started && !isFinished && runBestTarget > 0 && stats.wpm > runBestTarget;
     wpmDisplay.classList.toggle("live-pb", beatingBest);
     hudBest.classList.toggle("beating", beatingBest);
+  }
+
+  function updateTitle(elapsed = elapsedNow()) {
+    let title = BASE_TITLE;
+    if (started && !isFinished && resultsOverlay.classList.contains("hidden")) {
+      const wpm = computeStats(elapsed).wpm;
+      const timeText = isTextMode
+        ? `${Math.floor(elapsed)}s`
+        : `${Math.max(0, Math.ceil(activeDuration() - elapsed))}s left`;
+      title = `${isRunning ? "" : "Paused \u00b7 "}${wpm} wpm \u00b7 ${timeText} \u2014 TypeFlow`;
+    }
+    if (title !== lastTitle) {
+      document.title = title;
+      lastTitle = title;
+    }
   }
 
   function customTextSignature(text) {
@@ -2149,16 +2168,16 @@
     }
   }
 
+  function modalOpen() {
+    return isSettingsOpen || isStatsOpen || isPaletteOpen || isShopOpen;
+  }
+
+  function overlayOpen() {
+    return modalOpen() || !resultsOverlay.classList.contains("hidden");
+  }
+
   function syncPauseUI() {
-    const paused =
-      started &&
-      !isRunning &&
-      !isFinished &&
-      !isSettingsOpen &&
-      !isStatsOpen &&
-      !isPaletteOpen &&
-      !isShopOpen &&
-      resultsOverlay.classList.contains("hidden");
+    const paused = started && !isRunning && !isFinished && !overlayOpen();
     typingWrapper.classList.toggle("paused", paused);
     if (pauseNote) {
       pauseNote.hidden = !paused;
@@ -2168,6 +2187,7 @@
       }
     }
     syncPauseButton();
+    updateTitle();
   }
 
   function resumeTimer() {
@@ -2220,6 +2240,7 @@
       ? String(Math.floor(elapsed))
       : String(Math.max(0, Math.ceil(activeDuration() - elapsed)));
     updateReadouts(elapsed);
+    updateTitle(elapsed);
     recordSample(elapsed);
   }
 
@@ -2322,7 +2343,9 @@
     const correct = currentTyped === target;
 
     if (settings.stopOnError && !correct) {
-      recordMiss(target[currentTyped.length] ?? "");
+      totalKeystrokes += 1;
+      combo = 0;
+      updateComboUI();
       playKey("error");
       flashError();
       return false;
@@ -2393,17 +2416,21 @@
     hiddenInput.value = currentTyped;
     renderActiveWord();
     updateReadouts();
+    updateTitle();
     updateProgress();
     maybeFinishText();
   }
 
-  function handleInput() {
+  function handleInput(event) {
     if (isFinished) {
       hiddenInput.value = "";
       return;
     }
 
     lastActivityAt = performance.now();
+    if (inputComposing || (event && event.isComposing)) {
+      return;
+    }
     const value = hiddenInput.value.replace(/[\r\n\t]/g, "");
     if (value === currentTyped) {
       hiddenInput.value = currentTyped;
@@ -2547,7 +2574,7 @@
     if (resultCompare) {
       let compareText = "";
       if (!qualifies) {
-        compareText = "not saved \u00b7 finish at least 5 words to record a run";
+        compareText = `not saved \u00b7 finish ${REWARD_MIN_WORDS}+ words and ${REWARD_MIN_KEYS}+ correct keys to record a run`;
       } else {
         if (gotBest) {
           compareText = previousBest > 0
@@ -2571,6 +2598,7 @@
     typingWrapper.classList.add("finished");
     if (pauseNote) pauseNote.hidden = true;
     syncPauseButton();
+    updateTitle();
     hiddenInput.blur();
     resultsChart.setAttribute(
       "aria-label",
@@ -2604,13 +2632,15 @@
     flushCoins();
 
     const streakResult = qualifies ? registerStreakDay() : null;
-    const dailyResult = updateDailyForRun({
-      mode: settings.mode,
-      words: wordsCompleted,
-      accuracy,
-      wpm: stats.wpm,
-      correct: correctKeystrokes,
-    });
+    const dailyResult = qualifies
+      ? updateDailyForRun({
+          mode: settings.mode,
+          words: wordsCompleted,
+          accuracy,
+          wpm: stats.wpm,
+          correct: correctKeystrokes,
+        })
+      : { done: Boolean(dailyState && dailyState.done), completed: false, reward: 0 };
     renderStreakUI();
     renderDaily();
     updateCoinUI(false);
@@ -2724,6 +2754,7 @@
     renderWords();
     syncInert();
     syncPauseButton();
+    updateTitle();
 
     window.requestAnimationFrame(() => {
       updateScroll();
@@ -2738,19 +2769,19 @@
       }
     }
 
-    if (!isSettingsOpen && !isStatsOpen && !isPaletteOpen && !isShopOpen) {
+    if (!modalOpen()) {
       window.requestAnimationFrame(focusTypingArea);
     }
   }
 
   function focusTypingArea() {
-    if (isFinished || isSettingsOpen || isStatsOpen || isPaletteOpen || isShopOpen) return;
+    if (isFinished || modalOpen()) return;
     hiddenInput.focus({ preventScroll: true });
     typingWrapper.classList.add("focused");
   }
 
   function focusAfterModal() {
-    if (isSettingsOpen || isStatsOpen || isPaletteOpen || isShopOpen) return;
+    if (modalOpen()) return;
     if (settings.zen) {
       zenExitBtn.focus({ preventScroll: true });
       return;
@@ -2801,16 +2832,14 @@
 
   function updateCustomCount() {
     const count = countWords(customTextInput.value);
-    customWordCount.textContent = plural(count, "word");
+    customWordCount.textContent =
+      count > MAX_CUSTOM_WORDS
+        ? `${count} words \u00b7 first ${MAX_CUSTOM_WORDS} used`
+        : plural(count, "word");
   }
 
   function syncInert() {
-    const modal =
-      isSettingsOpen ||
-      isStatsOpen ||
-      isPaletteOpen ||
-      isShopOpen ||
-      !resultsOverlay.classList.contains("hidden");
+    const modal = overlayOpen();
     appShell.inert = modal;
     document.body.classList.toggle("modal-open", modal);
   }
@@ -2976,6 +3005,16 @@
     saveSettings();
     applySettingsUI();
     resetTest(true);
+  }
+
+  function setDifficulty(value) {
+    if (!DIFFICULTIES.includes(value)) return;
+    settings.difficulty = value;
+    saveSettings();
+    applySettingsUI();
+    if (settings.mode === "time" || settings.mode === "words" || settings.mode === "practice") {
+      resetTest(true);
+    }
   }
 
   function setLength(key, value) {
@@ -3488,9 +3527,10 @@
     const commands = [];
 
     commands.push({ label: "Restart test", hint: "esc", run: () => resetTest(false) });
-    commands.push({ label: "New text", run: () => resetTest(true) });
+    commands.push({ label: "New text", hint: "alt n", run: () => resetTest(true) });
     commands.push({ label: "Open progress", run: openStats });
     commands.push({ label: "Open rewards", run: openShop });
+    commands.push({ label: "Practice missed words", run: startPractice });
     commands.push({ label: "Open settings", hint: "ctrl ,", run: openSettings });
     commands.push({
       label: settings.theme === "daylight" ? "Switch to dark theme" : "Switch to light theme",
@@ -3522,6 +3562,10 @@
 
     COUNTS.forEach((count) => {
       commands.push({ label: `Words: ${count}`, run: () => setCount(count) });
+    });
+
+    DIFFICULTIES.forEach((difficulty) => {
+      commands.push({ label: `Difficulty: ${difficulty}`, run: () => setDifficulty(difficulty) });
     });
 
     LENGTHS.forEach((length) => {
@@ -3572,9 +3616,13 @@
 
   function renderPalette() {
     const query = paletteInput.value.trim().toLowerCase();
+    const tokens = query.split(/\s+/).filter(Boolean);
     const all = commandList();
-    paletteItems = query
-      ? all.filter((command) => command.label.toLowerCase().includes(query))
+    paletteItems = tokens.length
+      ? all.filter((command) => {
+          const label = command.label.toLowerCase();
+          return tokens.every((token) => label.includes(token));
+        })
       : all;
     paletteIndex = 0;
     paletteList.replaceChildren();
@@ -3680,7 +3728,12 @@
     resetTest(true);
     closeSettings();
 
-    showToast(`Custom text loaded: ${plural(countWords(text), "word")}.`);
+    const totalWords = countWords(text);
+    showToast(
+      totalWords > MAX_CUSTOM_WORDS
+        ? `Custom text loaded: first ${MAX_CUSTOM_WORDS} of ${totalWords} words.`
+        : `Custom text loaded: ${plural(totalWords, "word")}.`,
+    );
   }
 
   function startPractice() {
@@ -3785,11 +3838,7 @@
   });
 
   difficultySelect.addEventListener("change", () => {
-    if (!DIFFICULTIES.includes(difficultySelect.value)) return;
-    settings.difficulty = difficultySelect.value;
-    saveSettings();
-    applySettingsUI();
-    if (settings.mode === "time" || settings.mode === "words") resetTest(true);
+    setDifficulty(difficultySelect.value);
   });
 
   customDurationInput.addEventListener("change", applyCustomDuration);
@@ -3858,9 +3907,19 @@
   hiddenInput.addEventListener("input", handleInput);
 
   hiddenInput.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
       event.preventDefault();
     }
+  });
+
+  hiddenInput.addEventListener("compositionstart", () => {
+    inputComposing = true;
+  });
+
+  hiddenInput.addEventListener("compositionend", () => {
+    inputComposing = false;
+    handleInput();
   });
 
   hiddenInput.addEventListener("paste", (event) => event.preventDefault());
@@ -3874,13 +3933,14 @@
   });
 
   hiddenInput.addEventListener("blur", (event) => {
+    inputComposing = false;
     typingWrapper.classList.remove("focused");
     if (event.relatedTarget === pauseBtn) return;
     pauseTimer("focus");
   });
 
   typingWrapper.addEventListener("click", () => {
-    if (isFinished || isSettingsOpen || isStatsOpen || isPaletteOpen || isShopOpen) return;
+    if (isFinished || modalOpen()) return;
     if (started && !isFinished && !isRunning) resumeTimer();
     focusTypingArea();
   });
@@ -3889,8 +3949,7 @@
     pauseClickRunning = isRunning;
   });
   pauseBtn.addEventListener("click", () => {
-    if (isFinished || isSettingsOpen || isStatsOpen || isPaletteOpen || isShopOpen) return;
-    if (!resultsOverlay.classList.contains("hidden")) return;
+    if (isFinished || overlayOpen()) return;
     const wasRunning = pauseClickRunning || isRunning;
     pauseClickRunning = false;
     if (wasRunning) pauseTimer("manual");
@@ -3976,6 +4035,7 @@
 
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
+      if (event.repeat) return;
       if (isPaletteOpen) closePalette();
       else openPalette();
       return;
@@ -3983,6 +4043,7 @@
 
     if ((event.ctrlKey || event.metaKey) && event.key === ",") {
       event.preventDefault();
+      if (event.repeat) return;
       if (isSettingsOpen) closeSettings();
       else openSettings();
       return;
@@ -3990,29 +4051,41 @@
 
     if ((event.ctrlKey || event.metaKey) && event.code === "Space") {
       event.preventDefault();
-      if (!resultsOverlay.classList.contains("hidden")) return;
-      if (isSettingsOpen || isStatsOpen || isPaletteOpen || isShopOpen) return;
+      if (event.repeat || overlayOpen()) return;
       if (isRunning) pauseTimer("manual");
       else if (started && !isFinished) resumeTimer();
       else focusTypingArea();
       return;
     }
 
-    if (event.altKey && event.key.toLowerCase() === "d") {
+    const altOnly = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    if (
+      !event.repeat &&
+      event.altKey &&
+      (event.key.toLowerCase() === "d" || (altOnly && event.code === "KeyD" && event.key !== "Dead"))
+    ) {
       event.preventDefault();
       toggleDayNight();
       return;
     }
 
-    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "z") {
+    if (altOnly && !event.repeat && event.key.toLowerCase() === "n") {
+      if (overlayOpen()) return;
       event.preventDefault();
+      resetTest(true);
+      return;
+    }
+
+    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "z") {
+      if (overlayOpen()) return;
+      event.preventDefault();
+      if (event.repeat) return;
       setZen(!settings.zen);
       return;
     }
 
     if (event.defaultPrevented) return;
-    if (isSettingsOpen || isStatsOpen || isPaletteOpen || isShopOpen || isFinished) return;
-    if (!resultsOverlay.classList.contains("hidden")) return;
+    if (overlayOpen() || isFinished) return;
     if (document.activeElement === hiddenInput) return;
 
     const active = document.activeElement;
