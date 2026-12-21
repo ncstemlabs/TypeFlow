@@ -214,6 +214,7 @@
         <div class="pause-note" id="pause-note" hidden><span class="pause-dot" aria-hidden="true"></span> paused &middot; keep typing to resume</div>
 
         <div class="words-viewport" id="words-viewport">
+          <div class="active-line-band" id="active-line-band" aria-hidden="true"></div>
           <div class="words-track" id="words-track"></div>
         </div>
 
@@ -316,6 +317,14 @@
           <input type="checkbox" data-setting="autoPause" />
           <span class="switch-track" aria-hidden="true"></span>
         </label>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <span class="switch-title">Highlight active line</span>
+            <span class="switch-desc">Show a soft band behind the line you are typing.</span>
+          </span>
+          <input type="checkbox" data-setting="highlightLine" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
         <div class="setting-inline">
           <span class="switch-title">Caret</span>
           <div class="segmented segmented-3" id="caret-group" role="group" aria-label="Caret style">
@@ -332,6 +341,15 @@
             <button type="button" data-size="l" aria-pressed="false">large</button>
           </div>
         </div>
+        <div class="setting-inline">
+          <span class="switch-title" title="How many full lines stay visible below the line you are typing in timed tests.">Lines ahead</span>
+          <div class="segmented segmented-3" id="ahead-group" role="group" aria-label="Lines visible below the active line in timed tests">
+            <button type="button" data-ahead="1" aria-pressed="false" aria-label="1 line ahead">1</button>
+            <button type="button" data-ahead="2" aria-pressed="true" aria-label="2 lines ahead">2</button>
+            <button type="button" data-ahead="3" aria-pressed="false" aria-label="3 lines ahead">3</button>
+          </div>
+        </div>
+        <p class="settings-note">Lines ahead and auto-scroll apply to timed tests. Fixed tests show the full text.</p>
       </section>
 
       <section class="settings-group">

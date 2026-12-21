@@ -52,6 +52,7 @@
   const DIFFICULTIES = ["easy", "standard", "hard"];
   const CARETS = ["line", "block", "underline"];
   const SIZES = ["s", "m", "l"];
+  const AHEAD_LINES = [1, 2, 3];
   const MAX_CUSTOM_WORDS = 1500;
   const BASE_TITLE = document.title || "TypeFlow";
 
@@ -95,6 +96,8 @@
     liveChart: true,
     caret: "line",
     fontSize: "m",
+    readAhead: 2,
+    highlightLine: true,
     theme: "midnight",
     lastDarkTheme: "midnight",
     soundPack: "soft",
@@ -196,12 +199,14 @@
     if (!DIFFICULTIES.includes(merged.difficulty)) merged.difficulty = DEFAULT_SETTINGS.difficulty;
     if (!CARETS.includes(merged.caret)) merged.caret = DEFAULT_SETTINGS.caret;
     if (!SIZES.includes(merged.fontSize)) merged.fontSize = DEFAULT_SETTINGS.fontSize;
+    const readAhead = Number(merged.readAhead);
+    merged.readAhead = AHEAD_LINES.includes(readAhead) ? readAhead : DEFAULT_SETTINGS.readAhead;
     if (!THEMES.includes(merged.theme)) merged.theme = DEFAULT_SETTINGS.theme;
     if (!THEMES.includes(merged.lastDarkTheme)) merged.lastDarkTheme = DEFAULT_SETTINGS.lastDarkTheme;
     if (!has(SOUND_PACKS, merged.soundPack)) merged.soundPack = DEFAULT_SETTINGS.soundPack;
     if (typeof merged.customText !== "string") merged.customText = "";
 
-    ["punctuation", "capitals", "numbers", "sound", "liveChart", "stopOnError", "zen", "autoPause"].forEach((key) => {
+    ["punctuation", "capitals", "numbers", "sound", "liveChart", "stopOnError", "zen", "autoPause", "highlightLine"].forEach((key) => {
       merged[key] = Boolean(merged[key]);
     });
 
@@ -267,9 +272,12 @@
   const themeButtons = $$(".theme-chip[data-theme]");
   const caretButtons = $$("#caret-group [data-caret]");
   const sizeButtons = $$("#size-group [data-size]");
+  const aheadButtons = $$("#ahead-group [data-ahead]");
 
   const typingWrapper = $("#typing-wrapper");
   const hiddenInput = $("#hidden-input");
+  const wordsViewport = $("#words-viewport");
+  const activeLineBand = $("#active-line-band");
   const wordsTrack = $("#words-track");
   const testProgress = $("#test-progress");
   const progressFill = $("#progress-fill");
@@ -696,6 +704,7 @@
         ? challengeTokens(140, words.length)
         : generateRandomWords(140);
     appendWords(extra);
+    window.requestAnimationFrame(updateScroll);
   }
 
   // Keep several lines of words ready, so the text never runs out mid-run.
@@ -725,9 +734,13 @@
   function renderWords() {
     const fragment = document.createDocumentFragment();
     words.forEach((word, index) => fragment.appendChild(createWordElement(word, index)));
+    wordsViewport.classList.add("no-anim");
     wordsTrack.replaceChildren(fragment);
     wordsTrack.style.transform = "translateY(0px)";
     renderActiveWord();
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => wordsViewport.classList.remove("no-anim"));
+    });
   }
 
   function renderActiveWord() {
@@ -784,31 +797,101 @@
     wordEl.querySelectorAll(".letter.current").forEach((letter) => letter.classList.remove("current"));
   }
 
-  function updateScroll() {
-    const words = wordsTrack.children;
-    const activeWord = words[currentWordIndex];
-    if (!activeWord) return;
+  function hideLineBand() {
+    activeLineBand.classList.remove("is-visible");
+  }
 
-    // Keep the active word on the second visible line so a full line stays ahead.
-    // Word offsetTop is measured inside the transformed track, so compare line tops directly.
-    const firstTop = words[0].offsetTop;
-    let secondTop = 0;
-    for (let index = 1; index < words.length; index += 1) {
-      const top = words[index].offsetTop;
-      if (top > firstTop + 1) {
-        secondTop = top;
-        break;
-      }
-    }
-    if (!secondTop) {
+  function placeLineBand(top, height) {
+    activeLineBand.style.transform = `translateY(${top.toFixed(2)}px)`;
+    activeLineBand.style.height = `${Math.max(0, height).toFixed(2)}px`;
+    activeLineBand.classList.add("is-visible");
+  }
+
+  function updateScroll() {
+    const items = wordsTrack.children;
+    const count = items.length;
+    const activeWord = items[currentWordIndex];
+
+    // Fixed tests show the full text. No clipping, no scroll.
+    if (!isTimed) {
+      wordsViewport.style.height = "";
       wordsTrack.style.transform = "translateY(0px)";
+      if (activeWord) {
+        const top =
+          activeWord.getBoundingClientRect().top -
+          wordsViewport.getBoundingClientRect().top;
+        placeLineBand(top, activeWord.offsetHeight);
+      } else {
+        hideLineBand();
+      }
       return;
     }
 
-    const lastTop = words[words.length - 1].offsetTop;
-    const maxShift = Math.max(0, lastTop - secondTop);
-    const shift = clamp(activeWord.offsetTop - secondTop, 0, maxShift);
+    if (!activeWord) {
+      hideLineBand();
+      return;
+    }
+
+    // Measurements are relative to the first word, so the track shift cancels out.
+    // Only the active line and the next few lines are scanned, not every word.
+    const activeIndex = clamp(currentWordIndex, 0, count - 1);
+    const activeTop = activeWord.offsetTop;
+    const baseTop = items[0].getBoundingClientRect().top;
+    const topOf = (el) => el.getBoundingClientRect().top - baseTop;
+    const bottomOf = (el) => el.getBoundingClientRect().bottom - baseTop;
+    const rowGap = parseFloat(getComputedStyle(wordsTrack).rowGap) || 0;
+
+    // Find the full visual line that holds the active word.
+    let activeStart = activeIndex;
+    while (activeStart > 0 && items[activeStart - 1].offsetTop === activeTop) activeStart -= 1;
+    let activeEnd = activeIndex;
+    while (activeEnd < count - 1 && items[activeEnd + 1].offsetTop === activeTop) activeEnd += 1;
+
+    // The line above gives context. Without it, show one more line ahead instead.
+    let contextStart = -1;
+    if (activeStart > 0) {
+      const contextTop = items[activeStart - 1].offsetTop;
+      contextStart = activeStart - 1;
+      while (contextStart > 0 && items[contextStart - 1].offsetTop === contextTop) contextStart -= 1;
+    }
+
+    // The context line sits on row 1 and the active line on row 2. When the active
+    // line is already first, no shift is needed and it sits on row 1.
+    const shift = contextStart >= 0 ? topOf(items[contextStart]) : 0;
+    const activeLineTop = topOf(items[activeStart]);
+
+    // Measure the active line with the next line's top when it exists, so a long
+    // word that wraps inside its own line is covered in full.
+    const hasNextLine = activeEnd < count - 1;
+    const activeLineBottom = hasNextLine
+      ? topOf(items[activeEnd + 1]) - rowGap
+      : bottomOf(items[count - 1]);
+
+    // Fit whole lines from the context line through the read-ahead lines.
+    // Zen mode gets one extra line. If the text ends early, stop at the last line.
+    const aheadLines =
+      settings.readAhead + (contextStart >= 0 ? 0 : 1) + (settings.zen ? 1 : 0);
+    let bottomEdge = activeLineBottom;
+    let cursor = activeEnd + 1;
+    let remaining = aheadLines;
+    while (cursor < count && remaining > 0) {
+      const lineTop = items[cursor].offsetTop;
+      let next = cursor + 1;
+      while (next < count && items[next].offsetTop === lineTop) next += 1;
+      remaining -= 1;
+      if (remaining === 0) {
+        bottomEdge = next < count ? topOf(items[next]) - rowGap : bottomOf(items[next - 1]);
+        break;
+      }
+      cursor = next;
+    }
+    if (cursor >= count && remaining > 0) {
+      bottomEdge = bottomOf(items[count - 1]);
+    }
+
+    wordsViewport.style.height = `${Math.max(0, bottomEdge - shift).toFixed(2)}px`;
     wordsTrack.style.transform = `translateY(-${shift.toFixed(2)}px)`;
+    placeLineBand(activeLineTop - shift, activeLineBottom - activeLineTop);
   }
 
   function updateProgress() {
@@ -2727,6 +2810,7 @@
 
     isTimed = settings.mode === "time" || settings.mode === "challenge";
     isTextMode = !isTimed;
+    typingWrapper.classList.toggle("auto-scroll", isTimed);
 
     if (fresh || words.length === 0) words = buildContent();
 
@@ -2849,6 +2933,7 @@
     document.body.dataset.caret = settings.caret;
     document.body.dataset.size = settings.fontSize;
     document.body.classList.toggle("zen", settings.zen);
+    document.body.classList.toggle("line-highlight", settings.highlightLine);
     zenBtn.setAttribute("aria-pressed", String(settings.zen));
 
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -2958,6 +3043,14 @@
       button.setAttribute("aria-pressed", String(active));
     });
 
+    const timedMode = mode === "time" || mode === "challenge";
+    aheadButtons.forEach((button) => {
+      const active = Number(button.dataset.ahead) === settings.readAhead;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+      button.disabled = !timedMode;
+    });
+
     chartCard.hidden = !settings.liveChart;
     newTextBtn.hidden = mode === "custom";
     resultsNewBtn.hidden = mode === "custom";
@@ -3017,6 +3110,15 @@
     }
   }
 
+  function setReadAhead(value) {
+    const lines = Number(value);
+    if (!AHEAD_LINES.includes(lines)) return;
+    settings.readAhead = lines;
+    saveSettings();
+    applySettingsUI();
+    window.requestAnimationFrame(updateScroll);
+  }
+
   function setLength(key, value) {
     if (!LENGTHS.includes(value)) return;
     settings[key] = value;
@@ -3052,6 +3154,7 @@
     if (["punctuation", "capitals", "numbers", "stopOnError"].includes(key)) resetTest(true);
     if (key === "sound" && settings.sound) playKey("key");
     if (key === "liveChart" && settings.liveChart) window.requestAnimationFrame(drawLiveChart);
+    if (key === "highlightLine") window.requestAnimationFrame(updateScroll);
 
     const labels = {
       punctuation: "Punctuation",
@@ -3061,6 +3164,7 @@
       sound: "Key sounds",
       liveChart: "Live graph",
       autoPause: "Auto pause",
+      highlightLine: "Line highlight",
     };
     showToast(`${labels[key] || key} ${settings[key] ? "on" : "off"}.`);
   }
@@ -3097,7 +3201,10 @@
 
     if (settings.zen) {
       showToast("Zen mode. Press Ctrl + Shift + Z to leave.");
-      window.requestAnimationFrame(focusTypingArea);
+      window.requestAnimationFrame(() => {
+        updateScroll();
+        focusTypingArea();
+      });
     } else {
       showToast("Zen mode off.");
       window.requestAnimationFrame(() => {
@@ -3564,6 +3671,10 @@
       commands.push({ label: `Words: ${count}`, run: () => setCount(count) });
     });
 
+    AHEAD_LINES.forEach((lines) => {
+      commands.push({ label: `Lines ahead: ${lines}`, run: () => setReadAhead(lines) });
+    });
+
     DIFFICULTIES.forEach((difficulty) => {
       commands.push({ label: `Difficulty: ${difficulty}`, run: () => setDifficulty(difficulty) });
     });
@@ -3595,6 +3706,7 @@
       ["liveChart", "Live graph"],
       ["sound", "Key sounds"],
       ["autoPause", "Auto pause"],
+      ["highlightLine", "Line highlight"],
       ["stopOnError", "Stop on errors"],
       ["punctuation", "Punctuation"],
       ["capitals", "Capital letters"],
@@ -3877,6 +3989,10 @@
         window.requestAnimationFrame(drawLiveChart);
       }
 
+      if (key === "highlightLine") {
+        window.requestAnimationFrame(updateScroll);
+      }
+
       if (key === "sound" && settings.sound) playKey("key");
     });
   });
@@ -3902,6 +4018,10 @@
       applySettingsUI();
       window.requestAnimationFrame(updateScroll);
     });
+  });
+
+  aheadButtons.forEach((button) => {
+    button.addEventListener("click", () => setReadAhead(button.dataset.ahead));
   });
 
   hiddenInput.addEventListener("input", handleInput);
@@ -4179,6 +4299,21 @@
     chartObserver.observe(liveChart);
     chartObserver.observe(resultsChart);
     chartObserver.observe(historyChart);
+
+    // Re-align the scroll window when the text wraps again after a size or width change.
+    let scrollFrame = 0;
+    const trackObserver = new ResizeObserver(() => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        updateScroll();
+      });
+    });
+    trackObserver.observe(wordsTrack);
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => updateScroll()).catch(() => {});
   }
 
   /* ---------------------------------------------------------

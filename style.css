@@ -488,14 +488,52 @@ body[data-theme="daylight"] .mode-btn.active {
 .words-viewport {
   --speed-gutter: 0.95rem;
   position: relative;
-  height: calc(var(--type-line) * 3 + 1.5rem + var(--speed-gutter));
-  padding-top: var(--speed-gutter);
-  overflow: hidden;
+  height: auto;
+  margin-top: var(--speed-gutter);
+  overflow: visible;
   user-select: none;
   -webkit-user-select: none;
 }
 
+.typing-card.auto-scroll .words-viewport {
+  overflow: hidden;
+}
+
+.active-line-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  z-index: 0;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform var(--dur-smooth) var(--ease), height var(--dur) var(--ease), opacity var(--dur);
+}
+
+body.line-highlight .active-line-band.is-visible {
+  opacity: 1;
+}
+
+body.line-highlight .typing-card:not(.focused) .active-line-band.is-visible {
+  opacity: 0.35;
+}
+
+body.line-highlight .typing-card.paused .active-line-band.is-visible {
+  opacity: 0.6;
+}
+
+.words-viewport.no-anim .words-track,
+.words-viewport.no-anim .active-line-band {
+  transition: none;
+}
+
 .words-track {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -633,6 +671,19 @@ body[data-theme="daylight"] .mode-btn.active {
 .typing-card.finished .focus-hint {
   opacity: 0;
   transform: translate(-50%, -46%);
+}
+
+/* Fixed tests can grow tall, so keep their hint in the empty top gutter. */
+.typing-card:not(.auto-scroll) .focus-hint {
+  top: 0.2rem;
+  padding: 0.32rem 0.72rem;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  transform: translate(-50%, 0);
+}
+
+.typing-card:not(.auto-scroll) .focus-hint .keycap {
+  font-size: 0.82rem;
 }
 
 .keycap {
@@ -964,6 +1015,15 @@ body.settings-open {
 .segmented button.active {
   background: var(--surface-2);
   color: var(--accent);
+}
+
+.segmented button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.segmented button:disabled:hover {
+  color: var(--muted);
 }
 
 .switch-row {
@@ -2140,10 +2200,6 @@ body.zen .typing-card {
 body.zen .typing-card.focused {
   border-color: transparent;
   box-shadow: none;
-}
-
-body.zen .words-viewport {
-  height: calc(var(--type-line) * 4 + 1.5rem + var(--speed-gutter));
 }
 
 .zen-exit {
