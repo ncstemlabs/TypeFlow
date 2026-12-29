@@ -317,14 +317,6 @@
           <input type="checkbox" data-setting="autoPause" />
           <span class="switch-track" aria-hidden="true"></span>
         </label>
-        <label class="switch-row">
-          <span class="switch-copy">
-            <span class="switch-title">Highlight active line</span>
-            <span class="switch-desc">Show a soft band behind the line you are typing.</span>
-          </span>
-          <input type="checkbox" data-setting="highlightLine" />
-          <span class="switch-track" aria-hidden="true"></span>
-        </label>
         <div class="setting-inline">
           <span class="switch-title">Caret</span>
           <div class="segmented segmented-3" id="caret-group" role="group" aria-label="Caret style">
@@ -333,12 +325,56 @@
             <button type="button" data-caret="underline" aria-pressed="false">underline</button>
           </div>
         </div>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <span class="switch-title">Blinking caret</span>
+            <span class="switch-desc">Blink the caret while the test is idle or paused. It stays solid while you type.</span>
+          </span>
+          <input type="checkbox" data-setting="caretBlink" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
         <div class="setting-inline">
           <span class="switch-title">Text size</span>
           <div class="segmented segmented-3" id="size-group" role="group" aria-label="Text size">
             <button type="button" data-size="s" aria-pressed="false">small</button>
             <button type="button" data-size="m" aria-pressed="true">medium</button>
             <button type="button" data-size="l" aria-pressed="false">large</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-group">
+        <h3>Line view</h3>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <span class="switch-title">Highlight active line</span>
+            <span class="switch-desc">Show a soft band behind the line you are typing.</span>
+          </span>
+          <input type="checkbox" data-setting="highlightLine" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <span class="switch-title">Dim past lines</span>
+            <span class="switch-desc">Fade lines you have already typed so the current line stands out.</span>
+          </span>
+          <input type="checkbox" data-setting="dimPast" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <span class="switch-title">Smooth scrolling</span>
+            <span class="switch-desc">Slide the text when the view moves to the next line. Turn off for instant jumps.</span>
+          </span>
+          <input type="checkbox" data-setting="smoothScroll" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+        <div class="setting-inline">
+          <span class="switch-title" title="How many full lines stay visible above the line you are typing in timed tests.">Lines above</span>
+          <div class="segmented segmented-3" id="above-group" role="group" aria-label="Lines visible above the active line in timed tests">
+            <button type="button" data-above="0" aria-pressed="false" aria-label="0 lines above">0</button>
+            <button type="button" data-above="1" aria-pressed="true" aria-label="1 line above">1</button>
+            <button type="button" data-above="2" aria-pressed="false" aria-label="2 lines above">2</button>
           </div>
         </div>
         <div class="setting-inline">
@@ -349,7 +385,7 @@
             <button type="button" data-ahead="3" aria-pressed="false" aria-label="3 lines ahead">3</button>
           </div>
         </div>
-        <p class="settings-note">Lines ahead and auto-scroll apply to timed tests. Fixed tests show the full text.</p>
+        <p class="settings-note">Lines above and lines ahead apply to timed tests. Fixed tests show the full text.</p>
       </section>
 
       <section class="settings-group">

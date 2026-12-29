@@ -531,6 +531,15 @@ body.line-highlight .typing-card.paused .active-line-band.is-visible {
   transition: none;
 }
 
+/* Instant line jumps when smooth scrolling is off. Keep the fade transitions. */
+body.no-smooth-scroll .words-viewport .words-track {
+  transition: opacity var(--dur), filter var(--dur);
+}
+
+body.no-smooth-scroll .words-viewport .active-line-band {
+  transition: opacity var(--dur);
+}
+
 .words-track {
   position: relative;
   z-index: 1;
@@ -556,7 +565,11 @@ body.line-highlight .typing-card.paused .active-line-band.is-visible {
   max-width: 100%;
   position: relative;
   border-bottom: 2px solid transparent;
-  transition: border-color var(--dur-fast);
+  transition: border-color var(--dur-fast), opacity var(--dur) var(--ease);
+}
+
+body.dim-past .words-track .word.line-past {
+  opacity: 0.5;
 }
 
 .word.active .letter {
@@ -628,6 +641,11 @@ body.line-highlight .typing-card.paused .active-line-band.is-visible {
 
 .typing-card.running .letter.current::before,
 .typing-card.running .word.current-end::after {
+  animation: none;
+}
+
+body.no-caret-blink .letter.current::before,
+body.no-caret-blink .word.current-end::after {
   animation: none;
 }
 
